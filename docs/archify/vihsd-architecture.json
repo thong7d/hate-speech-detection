@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ViHSD – System Architecture (Serving Layer)",
+    "visual_preset": "blueprint",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "inference-path",
+        "label": "Primary inference path",
+        "focus": ["user", "streamlit", "fastapi", "xlmr", "moderator", "ollama"],
+        "note": "Follow a comment through the hybrid two-tier classification pipeline."
+      },
+      {
+        "id": "audit-path",
+        "label": "Audit & persistence",
+        "focus": ["streamlit", "moderator", "audit_log"],
+        "note": "Every prediction is SHA-256 hashed and logged to JSONL."
+      }
+    ]
+  },
+  "components": [
+    { "id": "user",       "type": "external",  "label": "End User",               "sublabel": "Vietnamese text",            "pos": [40, 300],  "size": [120, 58] },
+    { "id": "streamlit",  "type": "frontend",  "label": "Streamlit GUI",           "sublabel": "streamlit_app.py",           "pos": [230, 180], "size": [140, 62], "tag": "UI / batch CSV" },
+    { "id": "fastapi",    "type": "backend",   "label": "FastAPI Server",          "sublabel": "src/api/app.py · :8000",     "pos": [230, 420], "size": [140, 62], "tag": "REST API" },
+    { "id": "xlmr",       "type": "backend",   "label": "XLM-RoBERTa Base",       "sublabel": "src/models/classifier.py",   "pos": [480, 180], "size": [150, 62], "tag": "Tier-1 · ~30ms" },
+    { "id": "hf_hub",     "type": "cloud",     "label": "HuggingFace Hub",         "sublabel": "thong7d/vihsd-xlmr-base",    "pos": [480, 420], "size": [150, 58] },
+    { "id": "moderator",  "type": "security",  "label": "Content Moderator Agent", "sublabel": "src/agent/moderator.py",     "pos": [720, 300], "size": [158, 62], "tag": "Hybrid router" },
+    { "id": "ollama",     "type": "cloud",     "label": "Qwen2.5-7B via Ollama",  "sublabel": "borderline only · ~10%",     "pos": [970, 180], "size": [150, 62], "tag": "Tier-2 LLM" },
+    { "id": "audit_log",  "type": "database",  "label": "Audit Log",               "sublabel": "SHA-256 JSONL",              "pos": [970, 420], "size": [150, 62], "tag": "operational" }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "ViHSD Serving Runtime",
+      "wraps": ["streamlit", "fastapi", "xlmr", "hf_hub", "moderator", "ollama", "audit_log"],
+      "pad": 20
+    },
+    {
+      "kind": "security-group",
+      "label": "Hybrid Pipeline (90% XLM-R / ~10% LLM escalation)",
+      "wraps": ["xlmr", "moderator", "ollama"],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    { "from": "user",      "to": "streamlit",  "label": "single comment",   "variant": "emphasis" },
+    { "from": "user",      "to": "fastapi",    "label": "POST /predict",    "variant": "default" },
+    { "from": "streamlit", "to": "xlmr",       "label": "classify",         "variant": "emphasis" },
+    { "from": "fastapi",   "to": "xlmr",       "label": "classify",         "variant": "default" },
+    { "from": "xlmr",      "to": "moderator",  "label": "softmax probs",    "variant": "emphasis" },
+    { "from": "moderator", "to": "ollama",     "label": "borderline ≥0.15", "variant": "dashed" },
+    { "from": "moderator", "to": "audit_log",  "label": "log event",        "variant": "dashed" },
+    { "from": "hf_hub",    "to": "xlmr",       "label": "model weights",    "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two-Tier Classification",
+      "items": [
+        "XLM-RoBERTa Base: ~30ms, handles ~90% of all traffic",
+        "Borderline: p_toxic = P(OFF) + P(HATE) ≥ 0.15 → LLM",
+        "Cascade thresholds: HATE ≥ 0.32, OFFENSIVE ≥ 0.38"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Async Batch Processing",
+      "items": [
+        "threading.Thread with InferenceProgressRegistry (thread-safe)",
+        "Chunks of 10 rows; EWMA adaptive ETA tracking",
+        "SHA-256 audit log written per chunk to JSONL"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Production Readiness",
+      "items": [
+        "FastAPI: /predict, /batch, /health REST endpoints",
+        "Streamlit: real-time routing ratio + Plotly probability bars",
+        "Docker: Dockerfile + docker-compose.yml for full containerization"
+      ]
+    }
+  ]
+}

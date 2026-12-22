@@ -4,32 +4,18 @@ import argparse
 import json
 from pathlib import Path
 
-try:
-    from src.models.classifier import HateSpeechClassifier
-    from src.training.robustness_cases import (
-        CONTRASTIVE_HOLDOUT_CASES,
-        CONTRASTIVE_TRAIN_CASES,
-        DIACRITIC_HOLDOUT_CASES,
-        DIACRITIC_TRAIN_CASES,
-        ROBUSTNESS_HOLDOUT_CASES,
-        ROBUSTNESS_TRAIN_CASES,
-        normalized_case_texts,
-        summarize_cases,
-    )
-    from src.utils.config import load_yaml_config
-except ImportError:
-    from models.classifier import HateSpeechClassifier
-    from training.robustness_cases import (
-        CONTRASTIVE_HOLDOUT_CASES,
-        CONTRASTIVE_TRAIN_CASES,
-        DIACRITIC_HOLDOUT_CASES,
-        DIACRITIC_TRAIN_CASES,
-        ROBUSTNESS_HOLDOUT_CASES,
-        ROBUSTNESS_TRAIN_CASES,
-        normalized_case_texts,
-        summarize_cases,
-    )
-    from utils.config import load_yaml_config
+from src.models.classifier import HateSpeechClassifier
+from src.training.robustness_cases import (
+    CONTRASTIVE_HOLDOUT_CASES,
+    CONTRASTIVE_TRAIN_CASES,
+    DIACRITIC_HOLDOUT_CASES,
+    DIACRITIC_TRAIN_CASES,
+    ROBUSTNESS_HOLDOUT_CASES,
+    ROBUSTNESS_TRAIN_CASES,
+    normalized_case_texts,
+    summarize_cases,
+)
+from src.utils.config import load_yaml_config
 
 
 TEST_CASES = ROBUSTNESS_HOLDOUT_CASES + CONTRASTIVE_HOLDOUT_CASES + DIACRITIC_HOLDOUT_CASES

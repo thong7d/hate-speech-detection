@@ -16,11 +16,11 @@ warnings.filterwarnings("ignore")
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
-# Nạp các biến môi trường từ file .env cục bộ (Lấy GEMINI_API_KEY)
+# Nạp các biến môi trường từ file .env cục bộ (ví dụ: OLLAMA_ENDPOINT, HF_TOKEN)
 load_dotenv()
 
-# Ensure the src/ package structure is in the python path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Ensure the project root (containing src/) is in sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 os.environ["MODEL_SOURCE"] = "huggingface"
 os.environ["HF_REPO_ID"] = "thong7d/vihsd-xlmr-base-hate-speech"
@@ -109,7 +109,7 @@ def get_moderator():
     from src.agent.moderator import ContentModerator, ModerationTools
     tools = ModerationTools(
         classifier=classifier,
-        log_path="scratch/system_audit_log.jsonl"
+        log_path="logs/system_audit_log.jsonl"
     )
     moderator = ContentModerator(
         tools=tools,
@@ -225,7 +225,8 @@ def background_batch_inference_worker(session_id: str, df_raw: pd.DataFrame, out
             import json
             from datetime import datetime
             
-            log_path = "scratch/system_audit_log.jsonl"
+            log_path = Path("logs/system_audit_log.jsonl")
+            log_path.parent.mkdir(parents=True, exist_ok=True)
             with open(log_path, "a", encoding="utf-8") as f:
                 for item in results:
                     text_hash = hashlib.sha256(item["text"].encode("utf-8")).hexdigest()[:16]
@@ -326,11 +327,11 @@ st.markdown("""
 
 def render_badge(label: str) -> str:
     if label == "HATE":
-        return f'<span class="badge badge-hate">🛡️ HATE (Thù ghét)</span>'
+        return '<span class="badge badge-hate">🛡️ HATE (Thù ghét)</span>'
     elif label == "OFFENSIVE":
-        return f'<span class="badge badge-offensive">⚠️ OFFENSIVE (Xúc phạm)</span>'
+        return '<span class="badge badge-offensive">⚠️ OFFENSIVE (Xúc phạm)</span>'
     else:
-        return f'<span class="badge badge-clean">✅ CLEAN (An toàn)</span>'
+        return '<span class="badge badge-clean">✅ CLEAN (An toàn)</span>'
 
 if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())
@@ -567,9 +568,9 @@ with tab2:
                             uploaded_file.seek(0)
                             df_raw = pd.read_csv(uploaded_file)
                             
-                            Path("scratch").mkdir(exist_ok=True)
+                            Path("logs").mkdir(exist_ok=True)
                             timestamp = int(time.time())
-                            output_filename = f"scratch/streamlit_batch_results_{session_id}_{timestamp}.csv"
+                            output_filename = f"logs/streamlit_batch_results_{session_id}_{timestamp}.csv"
                             output_path = str(Path(output_filename).resolve())
                             
                             # 1. Trích xuất ngữ cảnh chạy của luồng chính (Main UI Thread)

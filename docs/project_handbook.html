@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViHSD Project Handbook - Interview Prep</title>
+    <style>
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; line-height: 1.6; color: #2c3e50; background-color: #f4f7f6; margin: 0; padding: 0; }
+        .container { display: flex; max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .sidebar { width: 300px; position: sticky; top: 20px; height: calc(100vh - 40px); background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow-y: auto; }
+        .sidebar h3 { color: #1abc9c; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0; }
+        .sidebar ul { list-style: none; padding: 0; }
+        .sidebar li { margin-bottom: 12px; }
+        .sidebar a { text-decoration: none; color: #34495e; font-weight: 500; transition: color 0.3s; }
+        .sidebar a:hover { color: #1abc9c; }
+        .main-content { flex: 1; margin-left: 30px; background: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h1 { font-size: 2.5em; color: #2c3e50; border-bottom: 3px solid #1abc9c; padding-bottom: 15px; margin-top: 0; }
+        h2 { font-size: 1.8em; color: #16a085; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 40px; }
+        h3 { font-size: 1.4em; color: #2980b9; }
+        p, li { font-size: 1.1em; }
+        .highlight { background-color: #e8f8f5; padding: 2px 6px; border-radius: 4px; font-weight: bold; color: #16a085; }
+        .code-block { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 8px; font-family: 'Fira Code', monospace; overflow-x: auto; font-size: 0.95em; line-height: 1.5; margin: 15px 0; }
+        .warning { background: #fef9e7; border-left: 5px solid #f1c40f; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
+        .interview-qa { background: #f0f8ff; border: 1px solid #bcdcff; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .interview-qa h4 { margin-top: 0; color: #0984e3; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #e0e6ed; padding: 12px; text-align: left; }
+        th { background-color: #f8fafc; font-weight: 600; color: #34495e; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; color: white; }
+        .badge-fastapi { background-color: #009688; }
+        .badge-streamlit { background-color: #FF4B4B; }
+        .badge-llm { background-color: #8e44ad; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h3>Mục Lục</h3>
+            <ul>
+                <li><a href="#overview">1. Tổng quan dự án</a></li>
+                <li><a href="#architecture">2. Kiến trúc & Microservices</a></li>
+                <li><a href="#flows">3. Các Luồng (Flows) Hoạt Động</a></li>
+                <li><a href="#modules">4. Chi tiết các Module (Codebase)</a></li>
+                <li><a href="#tech-deepdive">5. Deep Dive Kiến thức Cốt lõi</a></li>
+                <li><a href="#interview-qa">6. Bộ câu hỏi phỏng vấn (Q&A)</a></li>
+                <li><a href="#rag-note">7. Lưu ý về RAG / BM25 / SQLite</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <h1>ViHSD: Hybrid Agentic Content Moderation Engine</h1>
+            
+            <div class="warning">
+                <strong>💡 Note dành riêng cho bạn:</strong> Trong prompt bạn có nhắc tới <em>retrieval, generation, BM25, SQLite</em>. Tuy nhiên, hệ thống này là <strong>Hate Speech Detection (Classification + Agentic LLM)</strong>, KHÔNG phải dự án <strong>Dual-Backend Financial RAG</strong> mà bạn viết trong CV. Phần 7 của tài liệu này sẽ giải thích rõ để bạn không bị nhầm lẫn khi đi phỏng vấn.
+            </div>
+
+            <h2 id="overview">1. Tổng quan dự án</h2>
+            <p><strong>Mục tiêu:</strong> Xây dựng một hệ thống kiểm duyệt nội dung tiếng Việt tự động, có khả năng phân loại bình luận vào 3 lớp: <span class="highlight">CLEAN, OFFENSIVE, HATE</span>.</p>
+            <p><strong>Vấn đề giải quyết:</strong> Các hệ thống truyền thống (như PhoBERT hay TF-IDF) thường thất bại với các câu châm biếm, mỉa mai, hoặc từ lóng. Đồng thời, gọi LLM cho mọi bình luận thì quá đắt và chậm.</p>
+            <p><strong>Giải pháp:</strong> Kiến trúc <strong>Hybrid Routing</strong>: Dùng 1 mô hình nhỏ, cực nhanh (XLM-RoBERTa Base) để lọc 90% dữ liệu dễ. Những ca "mập mờ" (borderline) sẽ được đẩy sang 1 LLM (Qwen2.5-7B) đóng vai trò Agent để lý luận (reasoning) sâu hơn.</p>
+
+            <h2 id="architecture">2. Kiến trúc & Microservices</h2>
+            <p>Hệ thống không phải là một cục Monolith mà được tách thành các service phối hợp với nhau:</p>
+            <ul>
+                <li><span class="badge badge-fastapi">FastAPI (Backend)</span>: Đóng vai trò REST Server, nhận payload từ client, xử lý logic routing, gọi model XLM-R. Chạy trong Docker container, expose port 8000.</li>
+                <li><span class="badge badge-streamlit">Streamlit (Admin UI)</span>: Chạy ở port 8501, gọi tới FastAPI. Có tính năng độc đáo là xử lý Batch CSV bằng Threading (luồng chạy nền, không làm đơ UI).</li>
+                <li><span class="badge badge-llm">Ollama / Qwen2.5 (Agent)</span>: Một service chạy độc lập (thường ở GPU server khác hoặc local port 11434). Đóng vai trò là "Chuyên gia thứ 2" được FastAPI gọi qua HTTP request khi cần.</li>
+            </ul>
+
+            <h2 id="flows">3. Các Luồng (Flows) Hoạt Động</h2>
+            
+            <h3>3.1. Luồng Inference Chính (Single Text)</h3>
+            <ol>
+                <li>Người dùng nhập text trên Streamlit $\rightarrow$ Gửi HTTP POST tới <code>/predict</code> của FastAPI.</li>
+                <li><strong>Tiền xử lý (Preprocessing):</strong> Xóa URL, chuẩn hóa Teencode, Unicode NFC.</li>
+                <li><strong>Baseline Classification:</strong> Text được đưa vào mô hình XLM-RoBERTa (chạy trên GPU hoặc CPU fallback) $\rightarrow$ Trả về softmax probabilities (ví dụ: CLEAN: 0.3, OFF: 0.5, HATE: 0.2).</li>
+                <li><strong>Gating (Quyết định rẽ nhánh):</strong> 
+                    <ul>
+                        <li>Nếu Confidence (max prob) > 0.65 $\rightarrow$ Trả thẳng kết quả (Độ trễ ~30ms).</li>
+                        <li>Nếu $0.35 \leq \text{Confidence} \leq 0.65$ $\rightarrow$ Rơi vào vùng mập mờ (Borderline) $\rightarrow$ Kích hoạt <strong>Agentic Flow</strong>.</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h3>3.2. Luồng Agentic AI (Qwen2.5 Fallback)</h3>
+            <ol>
+                <li>Khởi tạo một System Prompt nghiêm ngặt ép LLM trả về JSON format.</li>
+                <li>Ghép text đầu vào và xác suất dự đoán của XLM-R vào prompt.</li>
+                <li>Gọi HTTP POST tới Ollama server chứa mô hình Qwen2.5-7B-Instruct.</li>
+                <li>LLM reasoning: Suy luận ngữ cảnh, châm biếm $\rightarrow$ Trả về JSON (Label mới + Lời giải thích).</li>
+                <li><strong>Audit Logging:</strong> Ghi log quyết định vào file JSONL với thuật toán băm <code>SHA-256(text)[:16]</code> để bảo mật quyền riêng tư (không lưu raw text).</li>
+            </ol>
+
+            <h3>3.3. Luồng Batch Processing (Streamlit Background Thread)</h3>
+            <p>Upload file CSV 10,000 dòng. Thay vì chặn UI, Streamlit tạo một Python Thread. Thread này đọc từng chunk, gửi batch request tới FastAPI. Kết quả trả về được lưu vào session state, UI dùng <code>st_autorefresh</code> để tự động cập nhật thanh tiến trình (progress bar).</p>
+
+            <h2 id="modules">4. Chi tiết các Module (Codebase)</h2>
+            <table>
+                <tr>
+                    <th>Module / File</th>
+                    <th>Chức năng cốt lõi</th>
+                </tr>
+                <tr>
+                    <td><code>src/api/app.py</code></td>
+                    <td>Định nghĩa các endpoints (FastAPI), Pydantic schemas để validate input/output.</td>
+                </tr>
+                <tr>
+                    <td><code>src/agent/moderator.py</code></td>
+                    <td>Định nghĩa class <code>AgenticModerator</code>, luồng gọi Ollama LLM, parse JSON, và log bằng SHA-256.</td>
+                </tr>
+                <tr>
+                    <td><code>src/models/classifier.py</code></td>
+                    <td>Load config, tokenizer và mô hình XLM-RoBERTa từ HuggingFace Hub hoặc Local.</td>
+                </tr>
+                <tr>
+                    <td><code>src/training/trainer.py</code></td>
+                    <td>(Nơi chứa nhiều chất xám nhất). Chứa custom <code>CustomLossTrainer</code> ghi đè hàm <code>compute_loss</code> để áp dụng <strong>Focal Loss</strong>, và <code>create_optimizer</code> để áp dụng <strong>Layer-wise Learning Rate Decay (LLRD)</strong>.</td>
+                </tr>
+                <tr>
+                    <td><code>src/data/preprocessing.py</code></td>
+                    <td>Regex xóa URL, từ điển mapping teencode, chuẩn hóa unicode.</td>
+                </tr>
+            </table>
+
+            <h2 id="tech-deepdive">5. Deep Dive Kiến thức Cốt lõi (Vũ khí Phỏng vấn)</h2>
+            
+            <h3>A. Layer-wise Learning Rate Decay (LLRD)</h3>
+            <p><strong>Khái niệm:</strong> Thay vì dùng 1 learning rate chung cho cả model, các layer dưới cùng (gần input) dùng LR cực nhỏ, layer trên cùng (gần output) dùng LR lớn hơn.</p>
+            <p><strong>Tại sao dùng:</strong> XLM-R đã được pre-train trên 100 ngôn ngữ (hiểu ngữ pháp rất tốt). Nếu dùng LR lớn cập nhật các layer dưới, ta sẽ phá hỏng sự hiểu biết này (Catastrophic Forgetting). Trong code, ta nhân LR với $0.95$ cho mỗi layer sâu hơn.</p>
+
+            <h3>B. Xử lý Class Imbalance (Mất cân bằng dữ liệu)</h3>
+            <p>Dữ liệu có 83% CLEAN, 17% Toxic. Nếu model cứ đoán CLEAN là được 83% Accuracy (đánh lừa metric). Ta xử lý bằng 3 cách:</p>
+            <ul>
+                <li><strong>Class Weights:</strong> Phạt lỗi nặng hơn nếu model đoán sai lớp HATE. (Áp dụng vào Cross-Entropy).</li>
+                <li><strong>Focal Loss:</strong> Dùng tham số $\gamma = 2.0$. Hàm loss tự động "bơ" những sample quá dễ (confidence cao) và tập trung gradient vào những sample khó (hard examples).</li>
+                <li><strong>Data Augmentation:</strong> EDA (Random Swap, Delete), Contrastive Pairs, và lột bỏ dấu tiếng Việt (Diacritic Removal).</li>
+            </ul>
+
+            <h3>C. Continual Learning (Học liên tục) & Experience Replay</h3>
+            <p><strong>Vấn đề:</strong> Mang model train ViHSD sang tập dữ liệu mới (VLSP-2019) thì bị quên sạch ViHSD cũ (Catastrophic Forgetting).</p>
+            <p><strong>Giải pháp:</strong> <em>Rehearsal Buffer</em>. Ta giữ lại 4,000 samples của ViHSD. Khi train trên VLSP, ta trộn 4,000 sample này vào. Tỉ lệ batch là 75% VLSP / 25% ViHSD cũ $\rightarrow$ Model học kiến thức mới mà vẫn nhớ kiến thức cũ.</p>
+
+            <h2 id="interview-qa">6. Bộ câu hỏi phỏng vấn (Q&A)</h2>
+            
+            <div class="interview-qa">
+                <h4>Q1: Em hãy giải thích kiến trúc Hybrid Routing trong dự án này? Tại sao không dùng thẳng LLM?</h4>
+                <p><strong>Trả lời:</strong> Nếu dùng LLM (Qwen2.5/ChatGPT) cho mọi comment, hệ thống sẽ gặp vấn đề về Cost và Latency (mỗi request mất > 1 giây). Em thiết kế XLM-R làm Router. XLM-R inference chỉ mất 30ms trên GPU. XLM-R sẽ trả về một probability. Dựa vào Confidence score, nếu lớn hơn 0.65 $\rightarrow$ em tin tưởng kết quả. Chỉ khi nằm trong khoảng [0.35, 0.65] (tức là model không chắc chắn), em mới kích hoạt LLM Agent để reason. Điều này giúp em cover được 90% traffic với tốc độ cực nhanh, chỉ hi sinh latency ở 10% các ca thực sự khó.</p>
+            </div>
+
+            <div class="interview-qa">
+                <h4>Q2: Nếu data bị mất cân bằng trầm trọng (83% Clean), em thiết kế hàm Loss như thế nào?</h4>
+                <p><strong>Trả lời:</strong> Trong quá trình R&D, em implement Focal Loss. Ý tưởng của Focal loss là thêm cụm $(1 - p)^\gamma$ vào Cross-Entropy. Khi model dự đoán đúng một sample CLEAN với xác suất p = 0.99, cụm $(1 - 0.99)^2$ sẽ tiến về 0, khiến loss của sample này gần như bị triệt tiêu. Model sẽ dồn toàn bộ gradient update vào các ca khó (ví dụ OFFENSIVE bị nhầm thành CLEAN). <em>(Note: Có thể nhắc thêm việc fallback về Cross-Entropy + Label Smoothing ở bản cuối nếu họ hỏi sâu về Label Smoothing).</em></p>
+            </div>
+
+            <div class="interview-qa">
+                <h4>Q3: Em deploy tính năng Batch Processing trên Web (Streamlit) thế nào để không bị timeout hay treo màn hình?</h4>
+                <p><strong>Trả lời:</strong> Streamlit chạy đồng bộ (synchronous). Nếu em load file CSV 10K dòng rồi for loop, UI sẽ đóng băng. Em xử lý bằng cách khởi tạo một Python Thread (<code>threading.Thread</code>). Thread này sẽ gọi API ngầm ở background, ghi tiến trình vào một shared dictionary (<code>InferenceProgressRegistry</code>). Ở front-end, em dùng <code>st_autorefresh</code> để fetch dữ liệu từ dictionary này mỗi 1 giây và update Progress Bar. UI vẫn mượt mà trong lúc backend xử lý.</p>
+            </div>
+
+            <h2 id="rag-note">7. Lưu ý cực kỳ quan trọng về RAG / BM25 / SQLite</h2>
+            <div class="warning">
+                <p>Trong câu prompt, bạn nhắc tới <strong>"retrieval, generation, bm25, sqlite..."</strong>. Hãy hết sức lưu ý:</p>
+                <ul>
+                    <li>Dự án ViHSD (Hate Speech Detection) này <strong>KHÔNG</strong> dùng BM25, KHÔNG dùng Vector Database (Qdrant/FAISS), và KHÔNG làm nhiệm vụ Retrieval-Augmented Generation (RAG).</li>
+                    <li>Nó là một hệ thống <strong>Phân loại văn bản (Text Classification)</strong> + <strong>Agentic LLM (Prompt engineering)</strong>.</li>
+                    <li>Những công nghệ RAG/BM25 thuộc về dự án <strong>Dual-Backend Financial RAG Pipeline</strong> của bạn. Nếu HR hỏi về ViHSD, tuyệt đối <strong>không</strong> chèn BM25 hay Vector DB vào kẻo sẽ bị phát hiện là râu ông nọ cắm cằm bà kia!</li>
+                </ul>
+                <p>Nếu bạn cần hiểu về kiến trúc RAG/BM25 cho dự án kia, cơ chế thường là: (1) BM25 tìm kiếm theo từ khóa (Keyword matching), (2) Dense Retrieval (Qdrant/FAISS) tìm kiếm theo ngữ nghĩa (Semantic search bằng Embedding), (3) Reciprocal Rank Fusion (RRF) kết hợp điểm của cả hai, và (4) Cohere Reranker xếp hạng lại top K trước khi đưa vào LLM để Generate câu trả lời.</p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

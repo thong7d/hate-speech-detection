@@ -37,18 +37,11 @@ import argparse
 from pathlib import Path
 from typing import Any
 
-try:
-    from src.data.preprocessing import normalize_text_label_frame
-    from src.evaluation.metrics import compute_classification_metrics, write_json
-    from src.models.classifier import HateSpeechClassifier
-    from src.models.registry import label2id_from_mapping
-    from src.utils.config import load_yaml_config, resolve_path
-except ImportError:
-    from data.preprocessing import normalize_text_label_frame
-    from evaluation.metrics import compute_classification_metrics, write_json
-    from models.classifier import HateSpeechClassifier
-    from models.registry import label2id_from_mapping
-    from utils.config import load_yaml_config, resolve_path
+from src.data.preprocessing import normalize_text_label_frame
+from src.evaluation.metrics import compute_classification_metrics, write_json
+from src.models.classifier import HateSpeechClassifier
+from src.models.registry import label2id_from_mapping
+from src.utils.config import load_yaml_config, resolve_path
 
 
 INSUFFICIENT = "Khong du du lieu de xac minh"

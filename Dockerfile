@@ -16,9 +16,9 @@ RUN pip install --no-cache-dir --upgrade pip \
 COPY configs/ ./configs/
 COPY src/ ./src/
 COPY main.py ./main.py
-COPY setup.py ./setup.py
+COPY pyproject.toml ./pyproject.toml
 
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir --no-deps -e .
 
 ENV API_HOST=0.0.0.0 \
     API_PORT=8000 \

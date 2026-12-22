@@ -41,32 +41,18 @@ from typing import Any
 
 import pandas as pd
 
-try:
-    from src.data.augmentation import (
-        augment_with_diacritic_removal,
-        augment_with_eda,
-        augment_with_teencode,
-    )
-    from src.data.dataset import ViHSDDataset
-    from src.data.preprocessing import compute_balanced_class_weights, normalize_text_label_frame
-    from src.models.classifier import compute_metrics
-    from src.models.registry import build_label_mapping, label2id_from_mapping, save_label_mapping
-    from src.training.robustness_cases import build_contrastive_frame, build_diacritic_frame, build_robustness_frame
-    from src.utils.config import resolve_path
-    from src.utils.seed import set_seed
-except ImportError:
-    from data.augmentation import (
-        augment_with_diacritic_removal,
-        augment_with_eda,
-        augment_with_teencode,
-    )
-    from data.dataset import ViHSDDataset
-    from data.preprocessing import compute_balanced_class_weights, normalize_text_label_frame
-    from models.classifier import compute_metrics
-    from models.registry import build_label_mapping, label2id_from_mapping, save_label_mapping
-    from training.robustness_cases import build_contrastive_frame, build_diacritic_frame, build_robustness_frame
-    from utils.config import resolve_path
-    from utils.seed import set_seed
+from src.data.augmentation import (
+    augment_with_diacritic_removal,
+    augment_with_eda,
+    augment_with_teencode,
+)
+from src.data.dataset import ViHSDDataset
+from src.data.preprocessing import compute_balanced_class_weights, normalize_text_label_frame
+from src.models.classifier import compute_metrics
+from src.models.registry import build_label_mapping, label2id_from_mapping, save_label_mapping
+from src.training.robustness_cases import build_contrastive_frame, build_diacritic_frame, build_robustness_frame
+from src.utils.config import resolve_path
+from src.utils.seed import set_seed
 
 
 def train_from_config(config: dict[str, Any]) -> dict[str, Any]:
@@ -603,7 +589,6 @@ def _custom_loss_trainer_class(base_trainer):
                 raise ValueError("Trainer: training requires a train_dataset.")
                 
             if self.sample_weights is not None:
-                import torch
                 from torch.utils.data import DataLoader, WeightedRandomSampler
                 
                 sampler = WeightedRandomSampler(

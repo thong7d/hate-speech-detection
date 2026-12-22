@@ -3,7 +3,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest
-import torch
 from transformers import XLMRobertaConfig, AutoTokenizer
 from src.models.classifier import XLMRobertaTextCNN
 from src.features.toxicity_score import compute_toxicity_score

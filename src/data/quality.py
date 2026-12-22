@@ -22,16 +22,13 @@ except ImportError:
     OmegaConf = None
 
 try:
-    from data.preprocessing import clean_text, normalize_text_label_frame, resolve_project_path
-except Exception:  # package imported as src.data.* or optional deps missing
-    try:
-        from src.data.preprocessing import clean_text, normalize_text_label_frame, resolve_project_path
-    except Exception:
-        def clean_text(text):
-            return "" if text is None else " ".join(str(text).split())
+    from src.data.preprocessing import clean_text, normalize_text_label_frame, resolve_project_path
+except Exception:
+    def clean_text(text):
+        return "" if text is None else " ".join(str(text).split())
 
-        def normalize_text_label_frame(df):
-            raise RuntimeError("pandas is required for data quality checks")
+    def normalize_text_label_frame(df):
+        raise RuntimeError("pandas is required for data quality checks")
 
         def resolve_project_path(template_path, project_root="."):
             return Path(str(template_path).replace("{project_root}", str(project_root))).resolve()

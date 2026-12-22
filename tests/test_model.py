@@ -68,24 +68,27 @@ def test_llrd_parameter_grouping():
     )
     model = XLMRobertaTextCNN(config)
     
-    args = TrainingArguments(
-        output_dir="tmp_output",
-        learning_rate=2e-5,
-        weight_decay=0.01,
-        fp16=False,
-    )
-    
-    CustomTrainer = _custom_loss_trainer_class(Trainer)
-    trainer = CustomTrainer(
-        model=model,
-        args=args,
-        class_weights=[1.0, 1.0, 1.0],
-        loss_name="focal",
-        focal_gamma=2.0,
-        layerwise_lr_decay=0.8,
-    )
-    
-    optimizer = trainer.create_optimizer()
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        args = TrainingArguments(
+            output_dir=tmp_dir,
+            learning_rate=2e-5,
+            weight_decay=0.01,
+            fp16=False,
+        )
+
+        CustomTrainer = _custom_loss_trainer_class(Trainer)
+        trainer = CustomTrainer(
+            model=model,
+            args=args,
+            class_weights=[1.0, 1.0, 1.0],
+            loss_name="focal",
+            focal_gamma=2.0,
+            layerwise_lr_decay=0.8,
+        )
+
+        optimizer = trainer.create_optimizer()
     param_groups = optimizer.param_groups
     
     # 1. Check no duplicate parameters in optimizer
@@ -160,21 +163,24 @@ def test_focal_loss_clamping():
     )
     model = XLMRobertaTextCNN(config)
     
-    args = TrainingArguments(
-        output_dir="tmp_output",
-        learning_rate=2e-5,
-        weight_decay=0.01,
-        fp16=False,
-    )
-    
-    CustomTrainer = _custom_loss_trainer_class(Trainer)
-    trainer = CustomTrainer(
-        model=model,
-        args=args,
-        class_weights=[1.0, 1.0, 1.0],
-        loss_name="focal",
-        focal_gamma=2.0,
-    )
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        args = TrainingArguments(
+            output_dir=tmp_dir,
+            learning_rate=2e-5,
+            weight_decay=0.01,
+            fp16=False,
+        )
+
+        CustomTrainer = _custom_loss_trainer_class(Trainer)
+        trainer = CustomTrainer(
+            model=model,
+            args=args,
+            class_weights=[1.0, 1.0, 1.0],
+            loss_name="focal",
+            focal_gamma=2.0,
+        )
     
     # Create extreme inputs to test clamping stability
     inputs = {
@@ -249,14 +255,21 @@ def test_dynamic_hidden_states_and_attentions():
         assert len(outputs_all.attentions) == 2  # 2 encoder layers
 
 def test_classifier_thresholds_and_fallback():
+    from unittest.mock import patch
     from src.models.classifier import HateSpeechClassifier
-    
-    # Test standard argmax fallback when thresholds is None
-    classifier = HateSpeechClassifier(
-        model_source="huggingface",
-        hf_repo_id="thong7d/vihsd-xlmr-hate-speech",
-        thresholds=None,
-    )
+
+    # Test standard argmax fallback when thresholds is None (mock _load to avoid HF download)
+    with patch.object(HateSpeechClassifier, "_load", return_value=None):
+        classifier = HateSpeechClassifier(
+            model_source="huggingface",
+            hf_repo_id="thong7d/vihsd-xlmr-base-hate-speech",
+            thresholds=None,
+        )
+
+    # Disable temperature scaling and toxic spans to test raw threshold logic deterministically
+    classifier.temperature = None
+    classifier.features_config = {"enable_toxicity_score": False, "enable_toxic_spans": False}
+
     # Mock model and configuration mappings
     class DummyConfig:
         num_labels = 3

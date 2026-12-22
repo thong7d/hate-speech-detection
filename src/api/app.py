@@ -7,32 +7,18 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-try:
-    from src.api.dependencies import get_classifier, load_classifier, readiness
-    from src.api.schema import (
-        BatchPredictionResponse,
-        BatchPredictRequest,
-        HealthResponse,
-        MetadataResponse,
-        PredictionResponse,
-        PredictRequest,
-        ReadyResponse,
-    )
-    from src.monitoring.logging_config import configure_logging
-    from src.models.classifier import HateSpeechClassifier
-except ImportError:
-    from api.dependencies import get_classifier, load_classifier, readiness
-    from api.schema import (
-        BatchPredictionResponse,
-        BatchPredictRequest,
-        HealthResponse,
-        MetadataResponse,
-        PredictionResponse,
-        PredictRequest,
-        ReadyResponse,
-    )
-    from monitoring.logging_config import configure_logging
-    from models.classifier import HateSpeechClassifier
+from src.api.dependencies import get_classifier, load_classifier, readiness
+from src.api.schema import (
+    BatchPredictionResponse,
+    BatchPredictRequest,
+    HealthResponse,
+    MetadataResponse,
+    PredictionResponse,
+    PredictRequest,
+    ReadyResponse,
+)
+from src.models.classifier import HateSpeechClassifier
+from src.monitoring.logging_config import configure_logging
 
 
 configure_logging()
@@ -48,7 +34,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Hate Speech Detection API",
     description="Production API for Vietnamese hate speech detection. "
-                "Powered by PhoBERT fine-tuned on ViHSD dataset.",
+                "Powered by XLM-RoBERTa TextCNN fine-tuned on ViHSD with Ollama Qwen2.5 hybrid routing.",
     version="2.0.0",
     lifespan=lifespan,
 )

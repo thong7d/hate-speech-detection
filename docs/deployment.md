@@ -24,15 +24,15 @@ The REST API is implemented in `src/api/` and runs on port `8000`.
 
 ## 3. Docker Containerization
 We provide container definitions to ensure reproducibility:
-- **`Dockerfile`**: Sets up Python 3.10-slim, installs dependencies via `requirements.api.txt`, downloads model weights, and exposes port `8000`.
+- **`Dockerfile`**: Sets up Python 3.10-slim, installs dependencies via `requirements.txt`, packages via `pyproject.toml`, and exposes port `8000`.
 - **`docker-compose.yml`**: Configures environment variables, maps the logging and results directories, and starts the FastAPI server using `uvicorn`.
 
 ---
 
 ## 4. Local GUI Applications
 We expose two interactive offline dashboards:
-1. **Streamlit GUI (`streamlit_app.py`)**: Runs on port `8501`. Offers single verification, thread-safe background batch processing (preventing UI freeze), and real-time model statistics tracking.
-2. **Gradio GUI (`app.py`)**: Runs on port `7860`. Offers simple validation tabs for text input and batch CSV files.
+1. **Streamlit GUI (`apps/streamlit_app.py`)**: Runs on port `8501`. Offers single verification, thread-safe background batch processing (preventing UI freeze), and real-time model statistics tracking.
+2. **Gradio GUI (`apps/gradio_app.py`)**: Runs on port `7860`. Offers simple validation tabs for text input and batch CSV files.
 
 ---
 

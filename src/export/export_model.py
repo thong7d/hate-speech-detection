@@ -8,12 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-try:
-    from src.models.registry import build_label_mapping, save_label_mapping
-    from src.utils.config import load_yaml_config, resolve_path
-except ImportError:
-    from models.registry import build_label_mapping, save_label_mapping
-    from utils.config import load_yaml_config, resolve_path
+from src.models.registry import build_label_mapping, save_label_mapping
+from src.utils.config import load_yaml_config, resolve_path
 
 
 INSUFFICIENT_TOKEN = "Khong du du lieu de xac minh HF_TOKEN hoac HF_TOKEN chua duoc cau hinh"

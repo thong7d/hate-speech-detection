@@ -1,11 +1,13 @@
+.PHONY: install install-local install-dev train evaluate manual-test export run-api run-streamlit run-gradio test lint docker-build docker-run
+
 install:
 	pip install -r requirements.txt
 
+install-local:
+	pip install -r requirements-local.txt
+
 install-dev:
 	pip install -r requirements-dev.txt
-
-install-deploy:
-	pip install -r requirements-deploy.txt
 
 train:
 	python -m src.training.train --config configs/train.yaml
@@ -21,6 +23,12 @@ export:
 
 run-api:
 	uvicorn src.api.app:app --host 0.0.0.0 --port 8000 --reload
+
+run-streamlit:
+	streamlit run apps/streamlit_app.py
+
+run-gradio:
+	python apps/gradio_app.py
 
 test:
 	pytest

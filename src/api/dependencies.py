@@ -2,12 +2,8 @@ from __future__ import annotations
 
 import logging
 
-try:
-    from src.models.classifier import HateSpeechClassifier
-    from src.utils.config import load_yaml_config
-except ImportError:
-    from models.classifier import HateSpeechClassifier
-    from utils.config import load_yaml_config
+from src.models.classifier import HateSpeechClassifier
+from src.utils.config import load_yaml_config
 
 
 logger = logging.getLogger(__name__)

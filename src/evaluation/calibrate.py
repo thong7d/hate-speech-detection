@@ -21,14 +21,9 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
-import torch.nn.functional as F
 from scipy.optimize import minimize
 
-try:
-    from src.models.registry import DEFAULT_LABELS
-except ImportError:
-    from models.registry import DEFAULT_LABELS
+from src.models.registry import DEFAULT_LABELS
 
 
 # ============================================================

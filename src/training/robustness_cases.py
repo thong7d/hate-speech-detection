@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 from collections import Counter
-from typing import Mapping
+from typing import TYPE_CHECKING, Mapping
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 # Train-only hard cases. Keep these separate from ROBUSTNESS_HOLDOUT_CASES so

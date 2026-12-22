@@ -115,26 +115,35 @@ This project addresses the challenge of Vietnamese social media content moderati
 
 ```text
 hate-speech-detection/
-├── src/                    # Main application codebase
+├── .agents/skills/         # Project-specific Antigravity engineering skills
+├── apps/                   # Interactive UI entrypoints
+│   ├── streamlit_app.py    # Streamlit Admin & Batch CSV Dashboard
+│   └── gradio_app.py       # Gradio public demo interface
+├── configs/                # YAML configuration files (train.yaml, api.yaml, etc.)
+├── docs/                   # 9 architectural & technical specs + Archify HTML diagrams
+├── logs/                   # Runtime SHA-256 audit logs (.jsonl) & batch CSVs (gitignored)
+├── models/                 # Local directory for model weights & checkpoints (gitignored)
+├── notebooks/              # Google Colab notebooks for training & continual learning
+├── results/                # Evaluation reports, JSON metrics, reliability diagrams
+├── scripts/                # Standalone utility scripts (charting, hard-example generation)
+├── src/                    # Core installable Python library
 │   ├── agent/              # ContentModerator Agent (Ollama + Qwen2.5 tool router)
 │   ├── api/                # FastAPI REST server endpoints
 │   ├── data/               # Preprocessing, teencode dictionary, augmentation
 │   ├── evaluation/         # Metrics computation, calibration diagrams, manual tests
 │   ├── export/             # Model artifact export & deployment handlers
-│   ├── features/           # Toxic span extractions (Grad-CAM)
-│   ├── models/             # PyTorch XLM-RoBERTa classifier & heads
+│   ├── features/           # Toxic span extractions (Grad-CAM, Integrated Gradients)
+│   ├── models/             # PyTorch XLM-RoBERTa TextCNN classifier & registry
 │   ├── monitoring/         # Privacy logging & metric tracking
-│   └── training/           # Trainer engine, LLRD scheduler, continual learning loop
-├── configs/                # YAML configuration files (train.yaml, etc.)
-├── docs/                   # 9 comprehensive architectural & technical specification docs
-├── notebooks/              # Google Colab notebooks for training & continual learning
-├── results/                # Evaluation reports, JSON metrics, reliability diagrams
-├── models/                 # Local directory for model weights & checkpoints
-├── streamlit_app.py        # Streamlit Admin & Batch CSV Dashboard
-├── app.py                  # Gradio demo interface
-├── main.py                 # FastAPI application launcher
+│   ├── training/           # Trainer engine, LLRD scheduler, continual learning loop
+│   └── utils/              # Config loader & deterministic seeding
+├── tests/                  # Pytest unit & integration test suite
+├── .dockerignore           # Excludes caches, weights, raw data from Docker context
 ├── Dockerfile              # Production Docker image configuration
-└── docker-compose.yml      # Orchestration setup for API deployment
+├── docker-compose.yml      # Orchestration setup for API deployment
+├── main.py                 # FastAPI application launcher
+├── Makefile                # Standardized dev/run/test/lint/docker targets
+└── pyproject.toml          # Modern PEP 621 packaging, Ruff & Pytest configuration
 ```
 
 ---
@@ -192,14 +201,20 @@ uvicorn src.api.app:app --host 0.0.0.0 --port 8000
 
 #### Option B: Streamlit Admin Dashboard
 ```bash
-streamlit run streamlit_app.py
+streamlit run apps/streamlit_app.py
 ```
 - Access GUI at `http://localhost:8501`
 - Features single-text detection, batch CSV processing with live ETA, dynamic charts, and routing ratio metrics.
 
-#### Option C: Docker Deployment
+#### Option C: Gradio Demo Interface
 ```bash
-docker-compose up --build
+python apps/gradio_app.py
+```
+- Access demo UI at `http://localhost:7860`
+
+#### Option D: Docker Deployment
+```bash
+docker compose up --build
 ```
 
 ---
