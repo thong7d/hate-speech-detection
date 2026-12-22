@@ -6,8 +6,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-from pathlib import Path
 from typing import Any
 
 import joblib
@@ -16,10 +14,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, f1_score
 
-try:
-    from src.utils.config import load_yaml_config, resolve_path
-except ImportError:
-    from utils.config import load_yaml_config, resolve_path
+from src.utils.config import load_yaml_config, resolve_path
 
 
 def train_baseline(config_path: str = "configs/paths.yaml") -> dict[str, Any]:
@@ -35,7 +30,7 @@ def train_baseline(config_path: str = "configs/paths.yaml") -> dict[str, Any]:
     vectorizer_path = model_path.parent / "tfidf_vectorizer.pkl"
     report_path = resolve_path(cfg["results"]["baseline_report"])
     
-    print(f"[BASELINE] Loading processed data...")
+    print("[BASELINE] Loading processed data...")
     print(f"  Train: {train_path}")
     print(f"  Dev:   {dev_path}")
     
@@ -50,7 +45,7 @@ def train_baseline(config_path: str = "configs/paths.yaml") -> dict[str, Any]:
     dev_df = pd.read_parquet(dev_path)
     
     # 3. Vectorize text (Char n-grams 2-5 for robust handling of misspellings/slang)
-    print(f"[BASELINE] Fitting TF-IDF Vectorizer...")
+    print("[BASELINE] Fitting TF-IDF Vectorizer...")
     tfidf = TfidfVectorizer(
         analyzer="char_wb",
         ngram_range=(2, 5),
@@ -65,7 +60,7 @@ def train_baseline(config_path: str = "configs/paths.yaml") -> dict[str, Any]:
     y_dev = dev_df["label"]
     
     # 4. Train Logistic Regression model
-    print(f"[BASELINE] Training Logistic Regression classifier...")
+    print("[BASELINE] Training Logistic Regression classifier...")
     model = LogisticRegression(
         class_weight="balanced",
         max_iter=1000,
@@ -79,7 +74,7 @@ def train_baseline(config_path: str = "configs/paths.yaml") -> dict[str, Any]:
     macro_f1 = float(f1_score(y_dev, y_pred, average="macro"))
     weighted_f1 = float(f1_score(y_dev, y_pred, average="weighted"))
     
-    print(f"\n[BASELINE] Results on validation set:")
+    print("\n[BASELINE] Results on validation set:")
     print(f"  Macro F1 Score: {macro_f1:.4f}")
     
     report_dict = classification_report(

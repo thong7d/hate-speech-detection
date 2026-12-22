@@ -1,5 +1,4 @@
 import torch
-import numpy as np
 
 def extract_toxic_spans_gradcam(
     model,

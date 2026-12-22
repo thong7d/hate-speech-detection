@@ -10,8 +10,6 @@ Tests:
   - Save/load calibration results
 """
 import json
-import tempfile
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -295,15 +293,34 @@ def test_softmax_numerically_stable():
 
 def test_classifier_temperature_scaling():
     """Verify that HateSpeechClassifier loads temperature and applies scaling."""
+    from unittest.mock import patch
+    import torch
     from src.models.classifier import HateSpeechClassifier
 
-    # Instantiate classifier with custom temperature
-    classifier = HateSpeechClassifier(
-        model_source="huggingface",
-        hf_repo_id="thong7d/vihsd-xlmr-base-hate-speech",
-        device="cpu",
-        temperature=2.0
-    )
+    class MockOutput:
+        def __init__(self, logits):
+            self.logits = logits
+
+    class MockModel:
+        def eval(self):
+            pass
+
+        def __call__(self, **kwargs):
+            return MockOutput(torch.tensor([[2.0, 0.5, -1.0]]))
+
+    # Avoid network download in unit test; test temperature scaling logic directly
+    with patch.object(HateSpeechClassifier, "_load", return_value=None):
+        classifier = HateSpeechClassifier(
+            model_source="huggingface",
+            hf_repo_id="thong7d/vihsd-xlmr-base-hate-speech",
+            device="cpu",
+            temperature=2.0,
+        )
+
+    classifier.model = MockModel()
+    classifier.tokenizer = lambda text, **kwargs: {"input_ids": torch.tensor([[1]])}
+    classifier.device = torch.device("cpu")
+    classifier.features_config = {"enable_toxicity_score": False, "enable_toxic_spans": False}
 
     # Run prediction and verify that temperature is applied
     assert classifier.temperature == 2.0

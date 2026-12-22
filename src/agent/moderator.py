@@ -15,10 +15,7 @@ from typing import Optional, List, Dict, Any
 
 from langdetect import detect as langdetect_detect
 
-try:
-    from src.models.classifier import HateSpeechClassifier
-except ImportError:
-    from models.classifier import HateSpeechClassifier
+from src.models.classifier import HateSpeechClassifier
 
 
 # ========== TOOL IMPLEMENTATIONS ==========
@@ -32,7 +29,7 @@ class ModerationTools:
     def __init__(self, classifier: Optional[HateSpeechClassifier] = None, 
                  model_source: str = "huggingface", 
                  hf_repo_id: str = "thong7d/vihsd-xlmr-base-hate-speech",
-                 log_path: str = "scratch/system_audit_log.jsonl", 
+                 log_path: str = "logs/system_audit_log.jsonl", 
                  device: str = "auto",
                  use_word_segmentation: bool = False):
         """

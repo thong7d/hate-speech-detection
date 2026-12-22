@@ -1,11 +1,11 @@
 import os
-import gradio as gr
-import torch
-import pandas as pd
-import time
+import sys
 from pathlib import Path
+import gradio as gr
+import pandas as pd
 from dotenv import load_dotenv
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 load_dotenv()
 
 # Thiết lập biến môi trường để ép mô hình chạy ở chế độ huggingface
@@ -36,7 +36,7 @@ def predict_single(text: str):
     from src.agent.moderator import ContentModerator, ModerationTools
     tools = ModerationTools(
         classifier=classifier,
-        log_path="scratch/gradio_system_log.jsonl"
+        log_path="logs/gradio_system_log.jsonl"
     )
     moderator = ContentModerator(
         tools=tools,
@@ -72,14 +72,14 @@ def process_batch(file_input, progress=gr.Progress()):
     from src.agent.moderator import ContentModerator, ModerationTools
     tools = ModerationTools(
         classifier=classifier,
-        log_path="scratch/gradio_system_log.jsonl"
+        log_path="logs/gradio_system_log.jsonl"
     )
     moderator = ContentModerator(
         tools=tools,
         ollama_endpoint=os.getenv("OLLAMA_ENDPOINT")
     )
     
-    output_path = Path("scratch/gradio_batch_result.csv")
+    output_path = Path("logs/gradio_batch_result.csv")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     if output_path.exists():

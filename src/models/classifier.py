@@ -13,19 +13,14 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 from transformers import XLMRobertaPreTrainedModel, XLMRobertaModel, XLMRobertaConfig
 from transformers.modeling_outputs import SequenceClassifierOutput
 
-try:
-    from src.data.preprocessing import preprocess_text
-    from src.models.registry import (
-        DEFAULT_LABELS,
-        build_label_mapping,
-        id2label_from_mapping,
-        load_label_mapping,
-    )
-    from src.utils.config import resolve_path
-except ImportError:
-    from data.preprocessing import preprocess_text
-    from models.registry import DEFAULT_LABELS, build_label_mapping, id2label_from_mapping, load_label_mapping
-    from utils.config import resolve_path
+from src.data.preprocessing import preprocess_text
+from src.models.registry import (
+    DEFAULT_LABELS,
+    build_label_mapping,
+    id2label_from_mapping,
+    load_label_mapping,
+)
+from src.utils.config import resolve_path
 
 
 class XLMRobertaTextCNN(XLMRobertaPreTrainedModel):
@@ -357,11 +352,8 @@ class HateSpeechClassifier:
 
             # Tier A: Toxicity Score
             if self.features_config.get("enable_toxicity_score", False) or mode == "analysis":
-                try:
-                    from src.features.toxicity_score import compute_toxicity_score
-                except ImportError:
-                    from features.toxicity_score import compute_toxicity_score
-                
+                from src.features.toxicity_score import compute_toxicity_score
+
                 weights = self.features_config.get("toxicity_weights", {"OFFENSIVE": 0.4, "HATE": 1.0})
                 result["toxicity_score"] = compute_toxicity_score(probabilities, weights=weights)
 
@@ -375,18 +367,12 @@ class HateSpeechClassifier:
 
                     try:
                         if method == "integrated_gradients":
-                            try:
-                                from src.features.toxic_spans import extract_toxic_spans_ig
-                            except ImportError:
-                                from features.toxic_spans import extract_toxic_spans_ig
+                            from src.features.toxic_spans import extract_toxic_spans_ig
                             result["toxic_spans"] = extract_toxic_spans_ig(
                                 self.model, self.tokenizer, model_text, target_class=target_class_idx, top_k=top_k
                             )
                         else:  # default to gradcam
-                            try:
-                                from src.features.toxic_spans import extract_toxic_spans_gradcam
-                            except ImportError:
-                                from features.toxic_spans import extract_toxic_spans_gradcam
+                            from src.features.toxic_spans import extract_toxic_spans_gradcam
                             result["toxic_spans"] = extract_toxic_spans_gradcam(
                                 self.model, self.tokenizer, model_text, target_class=target_class_idx, top_k=top_k
                             )
@@ -601,18 +587,14 @@ class HateSpeechClassifier:
             from src.utils.config import load_yaml_config
             return load_yaml_config("configs/features.yaml").get("features", {})
         except Exception:
-            try:
-                from utils.config import load_yaml_config
-                return load_yaml_config("configs/features.yaml").get("features", {})
-            except Exception:
-                return {
-                    "enable_toxicity_score": True,
-                    "toxicity_weights": {"OFFENSIVE": 0.4, "HATE": 1.0},
-                    "enable_toxic_spans": True,
-                    "toxic_spans_method": "gradcam",
-                    "toxic_spans_top_k": 5,
-                    "toxic_spans_only_toxic": True,
-                }
+            return {
+                "enable_toxicity_score": True,
+                "toxicity_weights": {"OFFENSIVE": 0.4, "HATE": 1.0},
+                "enable_toxic_spans": True,
+                "toxic_spans_method": "gradcam",
+                "toxic_spans_top_k": 5,
+                "toxic_spans_only_toxic": True,
+            }
 
 
 def _env(name: str) -> str | None:

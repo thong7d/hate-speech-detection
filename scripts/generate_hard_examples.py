@@ -7,7 +7,7 @@ import google.generativeai as genai
 
 def generate_hard_examples():
     # Paths (relative to repo root, resolved dynamically)
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[1]
     error_analysis_path = project_root / "results" / "error_analysis.csv"
     train_raw_path = project_root / "data" / "raw" / "vihsd" / "train.csv"
     processed_train_path = project_root / "data" / "processed" / "train.parquet"
@@ -95,7 +95,6 @@ Yêu cầu đầu ra:
 
             batch_results = json.loads(response_text)
             for res in batch_results:
-                orig = res.get("original_text")
                 variants = res.get("variants", [])
                 label_str = res.get("label", "OFFENSIVE")
                 

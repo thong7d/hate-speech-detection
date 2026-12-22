@@ -15,6 +15,21 @@ jobs:
       - name: Smoke test health endpoint
         run: |
           docker run -d --name hate-speech-api -p 8000:8000 hate-speech-api
-          sleep 10
-          curl --fail http://localhost:8000/health
-          docker stop hate-speech-api
+          trap 'docker rm -f hate-speech-api || true' EXIT
+          for i in $(seq 1 24); do
+            if [ "$(docker inspect -f '{{.State.Running}}' hate-speech-api 2>/dev/null)" != "true" ]; then
+              echo "Container stopped unexpectedly. Logs:"
+              docker logs hate-speech-api
+              exit 1
+            fi
+            if curl --silent --fail http://localhost:8000/health; then
+              echo ""
+              echo "Health endpoint succeeded on attempt $i."
+              exit 0
+            fi
+            echo "Attempt $i/24: API not ready yet (loading model)... retrying in 5s"
+            sleep 5
+          done
+          echo "Health check timed out after 120s. Container logs:"
+          docker logs hate-speech-api
+          exit 1

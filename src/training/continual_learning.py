@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import sys
 import argparse
 import yaml
 import json
@@ -11,20 +10,11 @@ import zipfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import torch
 
-try:
-    from src.data.prepare_vlsp_data import prepare_data
-    from src.training.trainer import train_from_config
-    from src.models.classifier import HateSpeechClassifier, compute_metrics
-    from src.evaluation.calibrate import calibrate_temperature, save_calibration_results
-except ImportError:
-    # Fallback to local import if package structure is not configured
-    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-    from src.data.prepare_vlsp_data import prepare_data
-    from src.training.trainer import train_from_config
-    from src.models.classifier import HateSpeechClassifier, compute_metrics
-    from src.evaluation.calibrate import calibrate_temperature, save_calibration_results
+from src.data.prepare_vlsp_data import prepare_data
+from src.evaluation.calibrate import calibrate_temperature, save_calibration_results
+from src.models.classifier import HateSpeechClassifier, compute_metrics
+from src.training.trainer import train_from_config
 
 
 def evaluate_model_on_dataset(classifier: HateSpeechClassifier, dataset_path: str) -> dict[str, float]:
@@ -68,7 +58,7 @@ def run_continual_learning(
     output_train_parquet = "data/processed/continual_train.parquet"
     output_dev_parquet = "data/processed/continual_dev.parquet"
     
-    class_weights = prepare_data(
+    prepare_data(
         vlsp_dir=vlsp_dir,
         vihsd_train_path=vihsd_train,
         vihsd_dev_path=vihsd_dev,
@@ -134,7 +124,7 @@ def run_continual_learning(
     print(f"[CL] Generated temp configuration at {temp_config_path}")
     
     # 3. Train the model using the config
-    train_result = train_from_config(config)
+    train_from_config(config)
     print("[CL] Training completed successfully.")
     
     # 4. Gatekeeper check

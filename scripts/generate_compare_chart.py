@@ -1,5 +1,4 @@
-import os
-import json
+from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -47,10 +46,10 @@ for idx, model in enumerate(models):
                     ha='center', va='bottom', fontsize=8, fontweight='bold', color='#334155')
 
 # Title & labels styling (premium look)
-ax.set_title('Bản đồ so sánh hiệu răng của các mô hình kiểm duyệt ViHSD', fontsize=16, fontweight='bold', pad=25, color='#1e293b')
+ax.set_title('Bản đồ so sánh hiệu năng của các mô hình kiểm duyệt ViHSD', fontsize=16, fontweight='bold', pad=25, color='#1e293b')
 ax.set_xticks(x)
 ax.set_xticklabels(metrics, fontsize=12, fontweight='bold', color='#475569')
-ax.set_ylabel('Ty le (%)', fontsize=12, fontweight='bold', color='#475569')
+ax.set_ylabel('Tỷ lệ (%)', fontsize=12, fontweight='bold', color='#475569')
 ax.set_ylim(0, 110)
 
 # Grid and spines configuration
@@ -65,14 +64,11 @@ ax.legend(loc='upper right', frameon=True, facecolor='#ffffff', edgecolor='#e2e8
 
 plt.tight_layout()
 
-# Save final graphic to target directories
-output_paths = [
-    'd:/000MINHTHONG/Junior - Semester II/ANLPB/FinalProject/hate-speech-detection/results/compare_chart.png'
-]
-
-# Ensure directory exists
-os.makedirs(os.path.dirname(output_paths[0]), exist_ok=True)
+# Save final graphic to target directory (resolved relative to repository root)
+project_root = Path(__file__).resolve().parents[1]
+output_path = project_root / "results" / "compare_chart.png"
+output_path.parent.mkdir(parents=True, exist_ok=True)
 
 # Save
-plt.savefig(output_paths[0], dpi=300, bbox_inches='tight')
-print(f"Success: Comparison chart successfully generated and saved to: {output_paths[0]}")
+plt.savefig(output_path, dpi=300, bbox_inches='tight')
+print(f"Success: Comparison chart successfully generated and saved to: {output_path}")

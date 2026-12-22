@@ -36,12 +36,8 @@ except (ImportError, AttributeError):
 import argparse
 import json
 
-try:
-    from src.training.trainer import train_from_config
-    from src.utils.config import load_yaml_config
-except ImportError:
-    from training.trainer import train_from_config
-    from utils.config import load_yaml_config
+from src.training.trainer import train_from_config
+from src.utils.config import load_yaml_config
 
 
 def main() -> None:

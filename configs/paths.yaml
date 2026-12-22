@@ -27,8 +27,8 @@ data:
 
 models:
   baseline:          "{project_root}/models/baseline/tfidf_lr.pkl"
-  checkpoints_dir:   "{project_root}/models/phobert_vihsd/checkpoints"
-  final_hf_dir:      "{project_root}/models/phobert_vihsd/final_hf"
+  checkpoints_dir:   "{project_root}/models/xlmr-base/checkpoints"
+  final_hf_dir:      "{project_root}/models/xlmr-base"
 
 results:
   class_weights:     "{project_root}/results/class_weights.json"
@@ -74,7 +74,7 @@ training:
   save_total_limit: 2
   save_weights_only: true
   load_best_model_at_end: true
-  metric_for_best_model: "eval_f1_macro"
+  metric_for_best_model: "balanced_critical_f1"
 
 # --- Deployment config ---
 deployment:
@@ -84,7 +84,7 @@ deployment:
 
 # --- Agent config ---
 agent:
-  gemini_model: "gemini-2.0-flash"
+  ollama_model: "qwen2.5:7b"
   borderline_threshold_low: 0.35
   borderline_threshold_high: 0.65
   max_clarification_rounds: 1

@@ -2,18 +2,15 @@ import os
 import sys
 import json
 import time
-import shutil
 import zipfile
 import threading
 from pathlib import Path
-import pytest
-import numpy as np
 
 # Ensure root path is in python path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.models.classifier import HateSpeechClassifier
-from src.export.deploy_cl_model import deploy_model, write_active_version
+from src.export.deploy_cl_model import deploy_model
 
 
 class MockHateSpeechClassifier(HateSpeechClassifier):
@@ -62,8 +59,7 @@ def test_concurrency_hot_reloading_non_blocking():
     # It will sleep for 0.5 seconds inside _load().
     reload_thread = threading.Thread(target=classifier.reload_model, args=("new_mock_path",))
     
-    # Measure latency of predict while reload is in progress
-    start_time = time.time()
+    # Start reload on background thread
     reload_thread.start()
     
     # Wait a small fraction to make sure the thread has started and set is_reloading = True

@@ -1,0 +1,44 @@
+# Git & IDE
+.git
+.gitignore
+.github
+.vscode
+.idea
+.agents
+
+# Python virtual environments & caches
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+
+# Secrets & local env
+.env
+.env.*
+
+# Heavy ML artifacts, caches, and raw data (loaded from HF Hub at runtime)
+.hf_cache
+data
+models
+artifacts
+logs
+results
+notebooks
+docs
+tests
+apps
+scripts
+*.safetensors
+*.bin
+*.pkl
+*.ckpt
+*.h5
+*.csv
+*.jsonl
+*.png
+*.jpg
+*.pdf

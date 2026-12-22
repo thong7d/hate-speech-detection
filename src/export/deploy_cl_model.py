@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import sys
 import argparse
 import json
 import time
@@ -9,13 +8,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-try:
-    from src.models.classifier import HateSpeechClassifier
-    from src.utils.config import resolve_path
-except ImportError:
-    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-    from src.models.classifier import HateSpeechClassifier
-    from src.utils.config import resolve_path
+from src.models.classifier import HateSpeechClassifier
 
 
 def write_active_version(active_version_path: Path, active_path: str) -> None:
@@ -43,7 +36,7 @@ def deploy_model(
         print(f"[DEPLOY] Success marker not found at {success_marker_obj}. Deployment skipped.")
         return False
         
-    print(f"[DEPLOY] Detected success marker. Loading metadata...")
+    print("[DEPLOY] Detected success marker. Loading metadata...")
     try:
         with open(success_marker_obj, "r", encoding="utf-8") as f:
             metadata = json.load(f)
@@ -74,11 +67,11 @@ def deploy_model(
     # Check integrity of the model inside staging
     config_json = staging_dir / "config.json"
     if not config_json.exists():
-        print(f"[DEPLOY] Error: invalid model structure, config.json missing in extracted files.")
+        print("[DEPLOY] Error: invalid model structure, config.json missing in extracted files.")
         shutil.rmtree(staging_dir)
         return False
         
-    print(f"[DEPLOY] Extract successful. Running load integrity test...")
+    print("[DEPLOY] Extract successful. Running load integrity test...")
     try:
         # Load model on CPU to verify it initializes and runs successfully
         test_classifier = HateSpeechClassifier(
@@ -104,7 +97,7 @@ def deploy_model(
     success = False
     
     # Try atomic folder rename / replacement
-    print(f"[DEPLOY] Attempting replacement of main model directory...")
+    print("[DEPLOY] Attempting replacement of main model directory...")
     for attempt in range(retry_count):
         try:
             if target_dir.exists():
@@ -119,7 +112,7 @@ def deploy_model(
                 os.rename(staging_dir, target_dir)
                 
             write_active_version(dest_dir_obj / "active_version.json", str(target_dir))
-            print(f"[DEPLOY] Model deployed successfully to main path.")
+            print("[DEPLOY] Model deployed successfully to main path.")
             success = True
             break
         except Exception as e:
@@ -128,7 +121,7 @@ def deploy_model(
             
     if not success:
         # Fallback mechanism: Keep it in a versioned folder and update active_version.json pointer
-        print(f"[DEPLOY] Fallback: main model path is locked. Deploying to versioned path...")
+        print("[DEPLOY] Fallback: main model path is locked. Deploying to versioned path...")
         versioned_dir = dest_dir_obj / f"model_v{timestamp}"
         try:
             os.rename(staging_dir, versioned_dir)
@@ -145,11 +138,11 @@ def deploy_model(
     try:
         os.remove(zip_path_obj)
         os.remove(success_marker_obj)
-        print(f"[DEPLOY] Cleaned up deployment zip and success marker.")
+        print("[DEPLOY] Cleaned up deployment zip and success marker.")
     except Exception as e:
         print(f"[DEPLOY] Warning: failed to clean up zip or success marker: {e}")
         
-    print(f"[DEPLOY] Deployment cycle finished successfully!")
+    print("[DEPLOY] Deployment cycle finished successfully!")
     return True
 
 

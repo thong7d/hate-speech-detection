@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "ViHSD – Hybrid Inference Pipeline",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "fast-path",
+        "label": "Confident path (~90%)",
+        "focus": ["comment", "preprocess", "xlmr", "threshold", "fast_out"],
+        "note": "~90% of comments are confidently resolved by XLM-R without touching the LLM."
+      },
+      {
+        "id": "borderline-path",
+        "label": "LLM escalation path (~10%)",
+        "focus": ["xlmr", "threshold", "llm_agent", "fast_out"],
+        "note": "Borderline cases (p_toxic >= 0.15) are escalated to Qwen2.5-7B for deep semantic analysis."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "client",   "label": "Client / UI" },
+    { "id": "pipeline", "label": "Inference Pipeline" },
+    { "id": "llm",      "label": "LLM Escalation (~10%)", "variant": "exception" },
+    { "id": "storage",  "label": "Storage & Audit" }
+  ],
+  "phases": [
+    { "id": "input",    "label": "Input",              "fromCol": 0, "toCol": 1 },
+    { "id": "classify", "label": "Classify + Route",   "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "output",   "label": "Output & Log",       "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "core_tier", "label": "XLM-R Tier (always runs)", "lane": "pipeline", "fromCol": 1, "toCol": 3, "variant": "emphasis" }
+  ],
+  "mainPath": ["comment", "preprocess", "xlmr", "threshold", "fast_out"],
+  "nodes": [
+    { "id": "comment",    "lane": "client",   "col": 0, "type": "external",  "label": "User Comment",           "sublabel": "Vietnamese text",            "width": 140 },
+    { "id": "csv_in",     "lane": "storage",  "col": 0, "type": "frontend",  "label": "CSV Batch Input",        "sublabel": "async threading.Thread",     "width": 148 },
+    { "id": "preprocess", "lane": "pipeline", "col": 1, "type": "backend",   "label": "Preprocessor",           "sublabel": "URL/teencode/unicode",        "width": 148 },
+    { "id": "xlmr",       "lane": "pipeline", "col": 2, "type": "backend",   "label": "XLM-RoBERTa Base",      "sublabel": "softmax 3-class · ~30ms",    "tag": "1.1GB model", "width": 152 },
+    { "id": "threshold",  "lane": "pipeline", "col": 3, "type": "security",  "label": "Cascade Gate",           "sublabel": "HATE>=0.32 / p_toxic>=0.15", "tag": "~10% to LLM", "width": 148 },
+    { "id": "llm_agent",  "lane": "llm",      "col": 4, "type": "cloud",     "label": "ContentModerator Agent", "sublabel": "Qwen2.5-7B via Ollama",      "tag": "deep semantics", "width": 155 },
+    { "id": "fast_out",   "lane": "client",   "col": 4, "type": "backend",   "label": "Final Result",           "sublabel": "label + confidence + probs", "width": 140 },
+    { "id": "audit",      "lane": "storage",  "col": 5, "type": "database",  "label": "Audit Log",              "sublabel": "SHA-256 JSONL",               "width": 140 }
+  ],
+  "edges": [
+    { "id": "user-preprocess",    "from": "comment",   "to": "preprocess",  "variant": "emphasis" },
+    { "id": "csv-preprocess",     "from": "csv_in",    "to": "preprocess",  "label": "chunk=10",     "variant": "dashed" },
+    { "id": "preprocess-xlmr",   "from": "preprocess", "to": "xlmr",        "label": "cleaned text", "variant": "emphasis" },
+    { "id": "xlmr-threshold",    "from": "xlmr",       "to": "threshold",   "label": "P(C/O/H)",     "variant": "emphasis" },
+    { "id": "confident-out",     "from": "threshold",  "to": "fast_out",    "label": "confident",    "variant": "emphasis" },
+    { "id": "borderline-llm",    "from": "threshold",  "to": "llm_agent",   "label": "p_toxic>=0.15","variant": "security", "role": "branch" },
+    { "id": "llm-out",           "from": "llm_agent",  "to": "fast_out",    "label": "override",     "variant": "emphasis", "role": "return" },
+    { "id": "result-audit",      "from": "fast_out",   "to": "audit",       "label": "SHA-256(text)","variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two-Tier Cost Strategy",
+      "items": [
+        "XLM-R Base: ~30ms, zero API cost, handles ~90% of traffic",
+        "Qwen2.5-7B: ~1.5-3s, only ~10% borderline cases escalated",
+        "System avg: ~230ms vs ~2000ms if all-LLM baseline"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Borderline Detection Logic",
+      "items": [
+        "p_toxic = P(OFFENSIVE) + P(HATE) combined toxic probability",
+        "is_borderline: p_toxic >= 0.15 triggers LLM escalation",
+        "LLM fallback: if Ollama unavailable, XLM-R label is kept"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Batch Processing & Audit",
+      "items": [
+        "threading.Thread + InferenceProgressRegistry (thread-safe)",
+        "EWMA adaptive ETA: alpha=0.15 exponential moving average",
+        "SHA-256 audit log per chunk to scratch/system_audit_log.jsonl"
+      ]
+    }
+  ]
+}
