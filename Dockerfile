@@ -17,6 +17,7 @@ COPY configs/ ./configs/
 COPY src/ ./src/
 COPY main.py ./main.py
 COPY pyproject.toml ./pyproject.toml
+COPY README.md ./README.md
 
 RUN pip install --no-cache-dir --no-deps -e .
 
